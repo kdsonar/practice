@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>YouTube Video Player</title>
+    <title>YT Video Player</title>
 
     <style>
         * {
@@ -13,33 +13,26 @@
 
         html,
         body {
-            width: 100%;
             margin: 0;
             padding: 0;
+            width: 100%;
+            min-height: 100%;
         }
 
         body {
             font-family: Arial, sans-serif;
             background: #f5f5f5;
+        }
+
+        .controls {
+            width: 100%;
             padding: 20px;
         }
 
-        .container {
-            width: 100%;
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        h2 {
-            text-align: center;
-            margin: 0 0 20px;
-        }
-
         .input-row {
-            display: flex;
             width: 100%;
+            display: flex;
             gap: 10px;
-            margin-bottom: 20px;
         }
 
         #videoId {
@@ -50,7 +43,6 @@
             font-size: 16px;
             border: 1px solid #ccc;
             border-radius: 6px;
-            outline: none;
         }
 
         button {
@@ -64,32 +56,40 @@
             cursor: pointer;
         }
 
-        button:hover {
-            background: #444;
+        /*
+            FULL-WIDTH RESPONSIVE VIDEO
+        */
+        .video-wrapper {
+            position: relative;
+            width: 100vw;
+            max-width: 100vw;
+            height: calc(100vw * 0.5625);
+            max-height: 100vh;
+            background: #000;
+            overflow: hidden;
         }
 
-        /*
-            YouTube player
-            Width automatically follows the screen/container.
-            Height automatically stays 16:9.
-        */
         #player {
-            display: block;
-            width: 100% !important;
-            height: auto !important;
-            aspect-ratio: 16 / 9;
+            position: absolute;
+            top: 0;
+            left: 0;
 
-            min-width: 200px;
-            min-height: 200px;
+            width: 100vw !important;
+            height: 100% !important;
 
-            border: 0;
-            margin: 0;
-            padding: 0;
-            background: #000;
+            min-width: 0 !important;
+            max-width: none !important;
+
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+
+            display: block !important;
         }
 
         @media (max-width: 500px) {
-            body {
+
+            .controls {
                 padding: 10px;
             }
 
@@ -102,9 +102,14 @@
                 width: 100%;
             }
 
+            .video-wrapper {
+                width: 100vw;
+                height: 56.25vw;
+            }
+
             #player {
-                width: 100% !important;
-                aspect-ratio: 16 / 9;
+                width: 100vw !important;
+                height: 56.25vw !important;
             }
         }
     </style>
@@ -112,68 +117,67 @@
 
 <body>
 
-<div class="container">
+    <div class="controls">
 
-    <h2>YouTube Video Player</h2>
+        <div class="input-row">
 
-    <div class="input-row">
+            <input
+                type="text"
+                id="videoId"
+                placeholder="Enter YouTube Video ID"
+                maxlength="11"
+                autocomplete="off"
+            >
 
-        <input
-            type="text"
-            id="videoId"
-            placeholder="Enter YouTube Video ID"
-            maxlength="11"
-            autocomplete="off"
-        >
+            <button onclick="loadVideo()">
+                Play
+            </button>
 
-        <button onclick="loadVideo()">
-            Play
-        </button>
+        </div>
 
     </div>
 
-    <iframe
-        id="player"
-        title="YouTube Video Player"
-        src="about:blank"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowfullscreen>
-    </iframe>
+    <div class="video-wrapper">
 
-</div>
+        <iframe
+            id="player"
+            src="about:blank"
+            title="YouTube Video Player"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+        </iframe>
 
-<script>
-    function loadVideo() {
+    </div>
 
-        const input = document.getElementById("videoId");
-        const player = document.getElementById("player");
+    <script>
+        function loadVideo() {
 
-        const videoId = input.value.trim();
+            const videoId =
+                document.getElementById("videoId").value.trim();
 
-        if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
-            alert("Please enter a valid 11-character YouTube Video ID.");
-            return;
-        }
-
-        player.src =
-            "https://www.youtube.com/embed/" +
-            encodeURIComponent(videoId) +
-            "?playsinline=1";
-    }
-
-
-    document.getElementById("videoId").addEventListener(
-        "keydown",
-        function(event) {
-
-            if (event.key === "Enter") {
-                loadVideo();
+            if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+                alert("Please enter a valid 11-character YouTube Video ID.");
+                return;
             }
 
+            document.getElementById("player").src =
+                "https://www.youtube.com/embed/" +
+                encodeURIComponent(videoId) +
+                "?playsinline=1";
         }
-    );
-</script>
+
+        document.getElementById("videoId").addEventListener(
+            "keydown",
+            function(event) {
+
+                if (event.key === "Enter") {
+                    loadVideo();
+                }
+
+            }
+        );
+    </script>
 
 </body>
 </html>
