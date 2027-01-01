@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#111111">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="YT Player">
+
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+    <title>YT Player</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            background: #f5f5f5;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+        }
+
+        .controls {
+            width: 100%;
+            padding: 16px;
+        }
+
+        .input-row {
+            width: 100%;
+            display: flex;
+            gap: 10px;
+        }
+
+        #videoId {
+            flex: 1;
+            min-width: 0;
+            height: 46px;
+            padding: 0 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+            background: #fff;
+        }
+
+        button {
+            height: 46px;
+            padding: 0 20px;
+            font-size: 16px;
+            border: 0;
+            border-radius: 6px;
+            background: #222;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            height: 56.25vw;
+            background: #000;
+            overflow: hidden;
+        }
+
+        #player {
+            position: absolute;
+            inset: 0;
+            width: 100% !important;
+            height: 100% !important;
+            border: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            display: block !important;
+        }
+
+        @media (max-width: 500px) {
+            .controls {
+                padding: 10px;
+            }
+
+            .input-row {
+                flex-direction: column;
+            }
+
+            #videoId,
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="controls">
+        <div class="input-row">
+            <input
+                type="text"
+                id="videoId"
+                placeholder="Enter YouTube Video ID"
+                maxlength="11"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+            >
+            <button id="playButton" type="button">Play</button>
+        </div>
+    </div>
+
+    <div class="video-wrapper">
+        <iframe
+            id="player"
+            src="about:blank"
+            title="YouTube Video Player"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+        </iframe>
+    </div>
+
+    <script>
+        const input = document.getElementById("videoId");
+        const player = document.getElementById("player");
+        const playButton = document.getElementById("playButton");
+
+        function loadVideo() {
+            const videoId = input.value.trim();
+
+            if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+                alert("Please enter a valid 11-character YouTube Video ID.");
+                input.focus();
+                return;
+            }
+
+            player.src =
+                "https://www.youtube.com/embed/" +
+                encodeURIComponent(videoId) +
+                "?playsinline=1&rel=0";
+        }
+
+        playButton.addEventListener("click", loadVideo);
+
+        input.addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+                loadVideo();
+            }
+        });
+
+        // Register the service worker.
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", function() {
+                navigator.serviceWorker.register("./sw.js").catch(function() {
+                    // App still works normally if service worker registration fails.
+                });
+            });
+        }
+    </script>
+</body>
+</html>
