@@ -4,72 +4,97 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>YouTube Video Player</title>
+
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
+            margin: 0;
+            padding: 20px;
             font-family: Arial, sans-serif;
             background: #f5f5f5;
-            margin: 0;
-            padding: 30px;
-            text-align: center;
         }
 
         .container {
+            width: 100%;
             max-width: 900px;
-            margin: auto;
+            margin: 0 auto;
         }
 
         h2 {
-            margin-bottom: 20px;
+            text-align: center;
+            margin: 0 0 20px;
         }
 
         .input-row {
             display: flex;
-            justify-content: center;
             gap: 10px;
-            margin-bottom: 25px;
+            width: 100%;
+            margin-bottom: 20px;
         }
 
-        input {
-            width: 350px;
-            max-width: 70%;
+        #videoId {
+            flex: 1;
+            min-width: 0;
             padding: 12px;
             font-size: 16px;
             border: 1px solid #ccc;
             border-radius: 6px;
-            box-sizing: border-box;
         }
 
         button {
             padding: 12px 20px;
             font-size: 16px;
-            cursor: pointer;
-            border: none;
+            border: 0;
             border-radius: 6px;
             background: #222;
             color: white;
+            cursor: pointer;
         }
 
         button:hover {
             background: #444;
         }
 
-        .video-wrapper {
-            position: relative;
+        /* Responsive YouTube player */
+        .video-container {
             width: 100%;
             aspect-ratio: 16 / 9;
             background: black;
+            overflow: hidden;
         }
 
-        iframe {
+        .video-container iframe {
             width: 100%;
             height: 100%;
-            border: none;
+            display: block;
+            border: 0;
+        }
+
+        /* Mobile */
+        @media (max-width: 500px) {
+            body {
+                padding: 10px;
+            }
+
+            .input-row {
+                flex-direction: column;
+            }
+
+            #videoId,
+            button {
+                width: 100%;
+            }
         }
     </style>
 </head>
+
 <body>
 
 <div class="container">
+
     <h2>YouTube Video Player</h2>
 
     <div class="input-row">
@@ -77,32 +102,29 @@
             type="text"
             id="videoId"
             placeholder="Enter YouTube Video ID"
+            maxlength="11"
             autocomplete="off"
         >
+
         <button onclick="loadVideo()">Play</button>
     </div>
 
-    <div class="video-wrapper">
+    <div class="video-container">
         <iframe
             id="player"
-            src="about:blank"
             title="YouTube Video Player"
+            src="about:blank"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen>
         </iframe>
     </div>
+
 </div>
 
 <script>
     function loadVideo() {
         const videoId = document.getElementById("videoId").value.trim();
 
-        if (!videoId) {
-            alert("Please enter a YouTube Video ID.");
-            return;
-        }
-
-        // Basic validation: YouTube video IDs are normally 11 characters.
         if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
             alert("Please enter a valid 11-character YouTube Video ID.");
             return;
@@ -112,7 +134,7 @@
             "https://www.youtube.com/embed/" + videoId;
     }
 
-    // Press Enter to play.
+    // Press Enter to play
     document.getElementById("videoId").addEventListener("keydown", function(event) {
         if (event.key === "Enter") {
             loadVideo();
